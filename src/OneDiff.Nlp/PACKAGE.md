@@ -1,6 +1,6 @@
 # RecursiveAI.OneDiff.Nlp
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 A value recognizer built on OneNLP for the comparison's recognizer seam: written-out numbers, amounts, durations and percentages, with the built-in recognizer as the fallback.
 

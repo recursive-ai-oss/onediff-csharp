@@ -1,6 +1,6 @@
 # RecursiveAI.OneDiff.Tool
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 The `onediff` command-line tool: `diff`, `patch`, `merge`, `compare`, `combine` and `chain` over the OneDiff libraries, for text and PDF files. Exit codes follow GNU diff, GNU patch and git merge-file.
 

@@ -9,7 +9,7 @@
     <PackageId>$(PackagePrefix)OneDiff.Tool</PackageId>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>onediff</ToolCommandName>
-    <Description>Text diff and document comparison for .NET: the onediff command-line tool, which compares text, PDF and scanned files.</Description>
+    <Description>Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly. The onediff command-line tool: diff, patch, merge, and compare text, PDF and scanned files into redlines.</Description>
     <IsPackable>true</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
     <PackageTags>$(PackageTags);cli;dotnet-tool</PackageTags>

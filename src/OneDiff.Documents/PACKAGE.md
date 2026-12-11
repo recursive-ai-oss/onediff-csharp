@@ -1,6 +1,6 @@
 # RecursiveAI.OneDiff.Documents
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 The document comparison engine: a compare model with source anchors, staged alignment (moves, splits, merges), an in-pair diff, grouping, typed changes with resolved values, cascades and defined-term renames, verification, a change ledger, combine and version chains, a change report, a versioned JSON form, and HTML redlines (inline and side by side). Every comparison is checked for completeness: old plus changes gives new, and new minus changes gives old; otherwise it falls back to a coarser complete grouping. Reads plain text; PDFs, scans and Word documents come from the adapter packages.
 

@@ -1,6 +1,6 @@
 # RecursiveAI.OneDiff.Pdf
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 PDF comparison: a document source that reads digital PDFs into the compare model with glyph-quad anchors, a writer that marks the changes on the original pages with real PDF annotations, and a rendered redline PDF laid out from any comparison.
 

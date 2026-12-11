@@ -1,6 +1,6 @@
 # RecursiveAI.OneDiff.Ocr
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 Scan comparison: a document source that reads scanned PDFs and images through a local OCR engine (`RecursiveAI.OneOcr`) into the compare model, with every word anchored by its page quadrilateral and its recognition confidence. A difference in words that were read with low confidence is flagged as a possible recognition error, never hidden. Changes are marked on the original scan pages, as for a digital PDF.
 

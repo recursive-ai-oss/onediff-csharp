@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PublishToNuGet>true</PublishToNuGet>
     <AssemblyName>OneDiff.Documents</AssemblyName>
-    <Description>Text diff and document comparison for .NET. The document engine: a compare model with source anchors, staged alignment, diff, grouping, classification and verification, a change ledger, and a versioned JSON form, with a completeness check on every comparison.</Description>
+    <Description>Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly. The document engine: a compare model with source anchors, staged alignment, diff, grouping, classification and verification, a change ledger, and a versioned JSON form, with a completeness check on every comparison.</Description>
     <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 

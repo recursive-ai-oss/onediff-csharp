@@ -1,19 +1,17 @@
 # RecursiveAI.OneDiff
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 The text core: Myers (linear space), patience and histogram diff over any sequence; line, word, character and grapheme tokenizers; semantic and efficiency cleanup; unified and diff-match-patch patches with fuzzy apply; and three-way (diff3) merge with git's conflict styles. No dependency beyond the .NET base class library; `net10.0`, no native code, NativeAOT and trimming friendly.
 
 ```csharp
 using OneDiff;
 using OneDiff.Merge;
-using OneDiff.Output;
 
-string patch = Diff.Unified(oldText, newText);              // a unified diff
-string text  = Diff.ApplyUnified(oldText, patch).Text;     // and back to the new text
-TextMerge m  = Diff.Merge(baseText, ours, theirs);         // m.Text, m.HasConflicts, m.Conflicts
-TextDiff d   = Diff.Lines(oldText, newText, new DiffSettings { MaxWork = 100_000 });  // d.Lines to read it, d.Diagnostic to see if the cap was hit
-SideBySideDiff rows = Diff.SideBySide(oldText, newText);  // aligned rows for two columns
+string patch = Diff.Unified("one\ntwo\nthree\n", "one\n2\nthree\n");        // a unified diff
+string back  = Diff.ApplyUnified("one\ntwo\nthree\n", patch).Text;           // and back to the new text
+TextMerge merged = Diff.Merge("a\nb\nc\n", "A\nb\nc\n", "a\nb\nC\n");       // three-way, as git merges
+Console.Write(merged.Text);                                              // A b C, no conflicts
 ```
 
 Depends on nothing but the base class library.

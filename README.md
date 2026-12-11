@@ -1,111 +1,126 @@
 # OneDiff
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and
+scans that understand moves, renumbering and changed values, with every
+comparison checked complete, on a text core that matches GNU diff and
+`git merge-file` exactly.** Pure managed code, no native dependencies,
+nothing sent over the network. OneDiff is unaffiliated with any other
+project named OneDiff.
 
-This project is unaffiliated with any other project named OneDiff, including the Python diffusion-model accelerator of that name.
+[![NuGet](https://img.shields.io/nuget/v/RecursiveAI.OneDiff)](https://www.nuget.org/packages/RecursiveAI.OneDiff)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](#install)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-OneDiff is a clean-room diff and comparison library for .NET, in two layers:
+Two versions of a short contract, compared and written as a side-by-side
+redline PDF: a changed value, a deleted clause, a clause moved up, and
+the renumbering it caused reported as one change.
 
-- **A text diff core** (`RecursiveAI.OneDiff`): Myers, patience and histogram diff over any sequence; line, word, character and grapheme tokenizers; semantic and efficiency cleanup; unified and diff-match-patch patches with fuzzy apply; three-way merge in git's conflict styles. It depends on nothing beyond the .NET base class library.
-- **Document comparison** (`RecursiveAI.OneDiff.Documents` and the adapters): a compare model with source anchors, alignment that follows moves, splits and merges, typed changes with resolved values (`30 days → 60 days`), renumbering and renamed defined terms as single changes, combining reviewers' copies, and version chains. **PDFs** (digital, and scans through a local OCR engine) are read into the model; the changes are marked on the original pages with real annotations, written as a rendered redline PDF, as HTML (inline or side by side), or as a versioned JSON change list.
+![A side-by-side redline: "thirty" replaced by "forty-five", a deleted insurance clause struck through in red, the governing-law clause shown in green as moved from 1.5 to 1.2, an inserted arbitration clause, and a summary that clauses 1.2 to 1.5 were renumbered](docs/img/redline-side-by-side.png)
 
-Every comparison is checked for completeness: old plus the changes gives new, and new minus the changes gives old. If a grouping cannot be inverted, the engine falls back to a coarser complete one and says so; strict mode throws instead. Differences that a setting hides (typography, page numbers, comments, …) are counted in a ledger, never dropped. Nothing needs a model: the deterministic engine keeps that promise on its own.
+```csharp
+using OneDiff.Documents;
+using OneDiff.Pdf;
 
-It targets `net10.0`, uses no native code, and is built to be NativeAOT-, trimming- and WebAssembly-friendly. The same inputs and settings give byte-identical output. Nothing touches the network.
+PdfRedline.Register();                                  // once at startup
+
+// Two forms: the changes as annotations on v2's own pages (for reviewers working
+// in the PDF), or a new redline PDF laid out side by side (for reading or printing).
+Redline.Create("v1.pdf", "v2.pdf", "markup.pdf");
+var cmp = Comparison.Of("v1.pdf", "v2.pdf");
+cmp.SaveAs("redline.pdf", PdfRedline.RenderedSideBySide, RedlineStyle.SideBySide);
+
+// The change list itself.
+foreach (var c in cmp.Changes.Where(c => c.IsSubstantive))
+    Console.WriteLine($"{c.Kind}: {c.Old.Text} -> {c.New.Text}");
+// Replace: thirty -> forty-five
+// Delete: The supplier shall keep the goods insured against fire until delivery. ->
+// Move: This agreement is governed by ... -> This agreement is governed by ...
+// Insert:  ->  thirty days'
+// Insert:  -> Disputes shall be referred to arbitration in London.
+```
+
+## Why OneDiff
+
+- **Nothing is silently dropped.** Every comparison is checked: old plus
+  the changes gives new, and new minus the changes gives old. Differences
+  a setting hides (typography, page numbers, comments) are counted in a
+  ledger on the report, never discarded. If a grouping cannot be proved
+  complete, the engine falls back to a coarser one and says so; strict
+  mode throws instead ([the compare model](docs/compare-model.md)).
+- **Changes the way a reviewer reads them.** Moves, splits and merges are
+  followed; a renumbering and the cross-references it touched, or a
+  renamed defined term, are one change; values are typed
+  (`30 days → 60 days`), so you can filter to what changed in substance
+  ([change semantics](docs/semantics.md)).
+- **PDFs and scans in, the forms people use out.** Changes marked as real
+  annotations on the original PDF pages, a rendered redline PDF (inline
+  or side by side), an HTML page, or a versioned JSON change list. Scans
+  are read through a local OCR engine, and a difference that may be a
+  recognition error is flagged ([PDF](docs/pdf.md), [scans](docs/ocr.md),
+  [every redline look](docs/samples/README.md)). Combine several
+  reviewers' copies, or follow a chain of versions
+  ([combine](docs/combine.md)).
+- **An exact, fast text core.** Myers, patience and histogram diff over
+  any sequence, unified and diff-match-patch patches with fuzzy apply,
+  and three-way merge. Myers' edit length equals GNU diff's minimum on
+  9,483 code and prose file pairs; merge output equals `git merge-file` byte for
+  byte on 2,599 real merges in all three conflict styles. Against DiffPlex
+  and diff-match-patch every area is faster on geometric mean; the worst
+  single row is 1.13× slower ([results](docs/results.md)).
+- **Deterministic and portable.** The same inputs and settings give
+  byte-identical output on every machine. NativeAOT, trimming and
+  WebAssembly work.
+
+Word, Excel and PowerPoint files are not read: export them to PDF and
+compare the PDFs.
 
 ## Install
 
-```
-dotnet add package RecursiveAI.OneDiff            # the text core
-dotnet add package RecursiveAI.OneDiff.Documents  # document comparison, HTML and JSON
-dotnet add package RecursiveAI.OneDiff.Pdf        # PDF in, PDF out
-dotnet add package RecursiveAI.OneDiff.Ocr        # scans
-dotnet tool install --global RecursiveAI.OneDiff.Tool   # the `onediff` command
+```sh
+dotnet add package RecursiveAI.OneDiff.Pdf        # compare PDFs (brings in the engine and the text core)
+dotnet add package RecursiveAI.OneDiff.Ocr        # also read scans
+dotnet add package RecursiveAI.OneDiff            # only the text core, no dependencies
+dotnet tool install --global RecursiveAI.OneDiff.Tool   # onediff compare v1.pdf v2.pdf -o markup.pdf
 ```
 
-| Package | Contents |
+Target framework `net10.0`. The namespace is `OneDiff`.
+
+| Package | What it is |
 |---|---|
-| `RecursiveAI.OneDiff` | The text core. Depends on nothing beyond the base class library. |
-| `RecursiveAI.OneDiff.Documents` | The comparison engine: compare model, alignment, grouping, typed changes, verification, combine and chains, the change report, JSON, HTML redlines. Depends on the core and `RecursiveAI.OneFont`. |
-| `RecursiveAI.OneDiff.Pdf` | Reads digital PDFs; marks changes on the original pages; writes a rendered redline PDF. Depends on `.Documents`, `RecursiveAI.OnePdf` and `RecursiveAI.OneRender.Pdf`. |
-| `RecursiveAI.OneDiff.Ocr` | Reads scanned PDFs and images through `RecursiveAI.OneOcr`, with each word's confidence; differences that may be recognition errors are flagged. |
-| `RecursiveAI.OneDiff.Tool` | The `onediff` tool: `diff`, `patch`, `merge`, `compare`, `combine`, `chain`. |
+| `RecursiveAI.OneDiff` | The text core: diff, patches, merge. Depends on nothing beyond .NET. |
+| `RecursiveAI.OneDiff.Documents` | The comparison engine and its outputs: report, HTML, JSON; plain-text inputs. |
+| `RecursiveAI.OneDiff.Pdf` | PDF in; changes marked on the original pages or a rendered redline PDF out. |
+| `RecursiveAI.OneDiff.Ocr` | Scanned PDFs and images in, with each word's recognition confidence. |
+| `RecursiveAI.OneDiff.Tool` | The `onediff` command: `diff`, `patch`, `merge`, `compare`, `combine`, `chain`. |
 
-Coming in later releases: Word documents in and tracked-changes DOCX out (`RecursiveAI.OneDiff.Word`, in this repository and not in the first release), spreadsheets, slides, and the OneNLP value recognizer (`RecursiveAI.OneDiff.Nlp`). Until then a Word, Excel or PowerPoint file is refused with a `NotSupportedException` saying that support is coming in a 1.x release and suggesting that you export the documents to PDF and compare the PDFs.
-
-## The happy path
-
-Each line below is a runnable sample in [samples/OneDiff.Samples](samples/OneDiff.Samples/Samples.cs).
+The text core on its own:
 
 ```csharp
 using OneDiff;
-using OneDiff.Documents;
-using OneDiff.Documents.Serialization;
 using OneDiff.Merge;
-using OneDiff.Pdf;
 
-// Text: the words that changed, a unified patch, a three-way merge.
-string marked  = Diff.ToMarkdownInline(Diff.Words(oldText, newText));
-string patch   = Diff.Unified(oldText, newText);
-TextMerge both = Diff.Merge(baseText, ours, theirs);      // both.Text, both.HasConflicts
-
-// PDF: a redline on the new document's own pages (highlights, with the old text in the pop-ups).
-PdfRedline.Register();                                    // once at startup
-Redline.Create("v1.pdf", "v2.pdf", "markup.pdf");
-
-// PDF: a rendered, tagged redline PDF; or an HTML page with the two documents side by side.
-var cmp = Comparison.Of("v1.pdf", "v2.pdf");
-cmp.SaveAs("redline.pdf", PdfRedline.Rendered);
-cmp.SaveAs("side-by-side.html", RedlineForm.HtmlSideBySide);
-
-// The change list: walk what changed in substance, or save it as JSON and read it back.
-foreach (var c in cmp.Changes.Where(c => c.IsSubstantive))
-    Console.WriteLine($"{c.Kind}: {c.Old.Text} -> {c.New.Text}");
-Redline.Create("v1.pdf", "v2.pdf", "changes.json");
-Comparison again = ComparisonJson.Read(File.ReadAllBytes("changes.json"));
+string patch = Diff.Unified("one\ntwo\nthree\n", "one\n2\nthree\n");        // a unified diff
+TextMerge merged = Diff.Merge("a\nb\nc\n", "A\nb\nc\n", "a\nb\nC\n");       // three-way, as git merges
+Console.Write(merged.Text);                                              // A b C, no conflicts
 ```
 
-Inputs are recognized by their content, and the output form follows the extension of the output path. The same from a shell: `onediff compare v1.pdf v2.pdf -o markup.pdf`. A PDF that has no text layer is refused with a message that names `RecursiveAI.OneDiff.Ocr` (call `OcrRedline.Register()` to read scans); it is never compared as an empty document. For streams that refuse synchronous I/O, such as an ASP.NET Core request body, use `Redline.CreateAsync`, `Comparison.OfAsync`, `SaveAsync` and `ComparisonJson.ReadAsync`.
+## Where to go
 
-## The low level
-
-Every layer is public: the comparison is five stages over immutable values, and the alignment between the two documents is a value you can correct and run again.
-
-```csharp
-using OneDiff.Documents;
-using OneDiff.Documents.Model;      // CompareDocument
-using OneDiff.Documents.Pipeline;   // Alignment
-
-CompareDocument a = CompareDocument.FromText(oldText, "old");
-CompareDocument b = CompareDocument.FromText(newText, "new");
-
-Alignment alignment = Stages.Align(a, b);
-alignment = alignment.Pin(oldNodeId, newNodeId);          // a reviewer's correction
-
-Comparison result = Stages.Verify(Stages.Classify(Stages.Group(Stages.DiffPairs(alignment))));
-```
-
-## Documentation
-
-Start at [docs/index.md](docs/index.md). The pages that matter first:
-
-- Samples, every redline look, and how to choose a form: [docs/samples/README.md](docs/samples/README.md)
-- Coming from DiffPlex: [docs/migrating-from-diffplex.md](docs/migrating-from-diffplex.md); from `WmlComparer` or Docxodus: [docs/migrating-from-wmlcomparer.md](docs/migrating-from-wmlcomparer.md)
-- What a comparison is and how it is proved complete: [docs/compare-model.md](docs/compare-model.md)
-- Measured results, including the rows that are pending or lose: [docs/results.md](docs/results.md). Nothing beyond that page is claimed. In short: Myers' edit length equals GNU diff's minimum on 9,483 corpus pairs, three-way merge equals `git merge-file` byte for byte on 2,599 real triples in all three conflict styles, and in the speed rows against DiffPlex and diff-match-patch every area's geometric-mean time ratio is below 1.0 (the worst single row is 1.13×, patch make against diff-match-patch on x64).
-
-## Building
-
-```
-python3 tools/ci/select-solution.py > /dev/null   # writes OneDiff.Hosted.slnf: every project that restores from nuget.org
-dotnet build OneDiff.Hosted.slnf -c Release
-dotnet test --solution OneDiff.Hosted.slnf -c Release --no-build
-```
-
-The whole solution (`OneDiff.slnx`) also holds the packages that ship later in 1.x, which need sister-library previews; see [docs/building.md](docs/building.md).
-
-Build output goes outside the checkout; set `ONEDIFF_ARTIFACTS` to choose where. See [docs/building.md](docs/building.md).
+- **Using it:** [docs/index.md](docs/index.md), and runnable
+  [samples](samples/OneDiff.Samples/Samples.cs) for each task. Every layer
+  is public: the comparison is five stages over immutable values, and the
+  alignment is a value a reviewer can correct and run again
+  ([alignment](docs/alignment.md)).
+- **Migrating:** [from DiffPlex](docs/migrating-from-diffplex.md),
+  [from WmlComparer or Docxodus](docs/migrating-from-wmlcomparer.md).
+- **Evidence:** [measured results](docs/results.md), including the rows
+  that lose; nothing beyond that page is claimed.
+- **Building from source:** [docs/building.md](docs/building.md).
+- **What changed:** [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Dual-licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. © Recursive AI, LLC.
+Licensed under either of [MIT](LICENSE-MIT) or
+[Apache-2.0](LICENSE-APACHE) at your option.
+
+Copyright (c) Recursive AI, LLC.

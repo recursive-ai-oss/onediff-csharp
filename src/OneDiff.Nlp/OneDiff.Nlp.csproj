@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <AssemblyName>OneDiff.Nlp</AssemblyName>
-    <Description>Text diff and document comparison for .NET. Typed values from OneNLP: a value recognizer for amounts, dates, durations, percentages and numbers, including written-out numbers such as forty-two and thirty days, that plugs into the comparison's recognizer seam and falls back to the built-in recognizer where OneNLP has no rules.</Description>
+    <Description>Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly. Typed values from OneNLP: a value recognizer for amounts, dates, durations, percentages and numbers, including written-out numbers such as forty-two and thirty days, that plugs into the comparison's recognizer seam and falls back to the built-in recognizer where OneNLP has no rules.</Description>
     <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 

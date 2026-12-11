@@ -1,6 +1,6 @@
 # RecursiveAI.OneDiff.Word
 
-**Text diff and document comparison for .NET.**
+**Document comparison and text diff for .NET: redlines of PDFs and scans that understand moves, renumbering and changed values, with every comparison checked complete, on a text core that matches GNU diff and git merge-file exactly.**
 
 Word documents: a document source that reads DOCX, DOCM, DOTX and DOTM through the OneDocument document hub into the compare model, and a writer that saves a comparison as a DOCX with real tracked changes.
 
