@@ -1,5 +1,7 @@
 # OneDiff
 
+[Website](https://recursiveai.org/onediff/) · [Docs](https://recursiveai.org/onediff/docs/) · [Cookbook](https://recursiveai.org/onediff/cookbook/)
+
 **Document comparison and text diff for .NET: redlines of PDFs and
 scans that understand moves, renumbering and changed values, with every
 comparison checked complete, on a text core that matches GNU diff and
